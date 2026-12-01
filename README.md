@@ -15,7 +15,7 @@
 |------|------|----------|
 | **xhs-auth** | 认证管理 | 登录检查、扫码登录、手机验证码登录 |
 | **xhs-publish** | 内容发布 | 图文 / 视频 / 长文发布、定时发布、分步预览 |
-| **xhs-explore** | 内容发现 | 关键词搜索、笔记详情、用户主页、首页推荐 |
+| **xhs-explore** | 内容发现 | 关键词搜索、笔记详情、用户主页、首页推荐、我的收藏/点赞列表 |
 | **xhs-interact** | 社交互动 | 评论、回复、点赞、收藏 |
 | **xhs-content-ops** | 复合运营 | 竞品分析、热点追踪、批量互动、内容创作 |
 
@@ -82,7 +82,7 @@ uv sync
 > "登录小红书" / "检查登录状态"
 
 **搜索浏览：**
-> "搜索关于露营的笔记" / "查看这条笔记的详情"
+> "搜索关于露营的笔记" / "查看这条笔记的详情" / "看看我收藏了什么" / "我点赞过哪些笔记"
 
 **发布内容：**
 > "帮我发一条图文笔记，标题是…，配图是…"
@@ -103,6 +103,13 @@ python scripts/cli.py check-login
 
 # 扫码登录
 python scripts/cli.py login
+
+# 我的收藏 / 点赞列表（自动读取当前登录用户，无需传 user_id）
+python scripts/cli.py list-my-favorites
+python scripts/cli.py list-my-likes --max-items 50
+
+# 导出当前页面已加载的收藏/点赞（不重新抓取，适合已手动滚动加载大量内容）
+python scripts/cli.py export-current-tab --output /abs/path/my_favorites.json
 
 # 搜索笔记
 python scripts/cli.py search-feeds --keyword "关键词"
@@ -153,6 +160,9 @@ python scripts/cli.py post-comment --feed-id FEED_ID --xsec-token XSEC_TOKEN --c
 | `login` | 获取登录二维码，等待扫码，登录后返回用户信息 |
 | `delete-cookies` | 清除 cookies（退出登录） |
 | `list-feeds` | 获取首页推荐 Feed |
+| `list-my-favorites` | 获取当前登录用户的收藏列表（`--max-items` 限制条数） |
+| `list-my-likes` | 获取当前登录用户点赞过的笔记（`--max-items` 限制条数） |
+| `export-current-tab` | 导出当前页面已加载的收藏/点赞数据到 JSON（`--output` 必填） |
 | `search-feeds` | 关键词搜索笔记（支持排序/类型/时间/范围/位置筛选） |
 | `get-feed-detail` | 获取笔记完整内容和评论 |
 | `user-profile` | 获取用户主页信息和帖子列表 |

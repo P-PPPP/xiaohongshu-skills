@@ -27,3 +27,19 @@ def make_user_profile_url(user_id: str, xsec_token: str) -> str:
         f"https://www.xiaohongshu.com/user/profile/{user_id}"
         f"?xsec_token={xsec_token}&xsec_source=pc_note"
     )
+
+
+def make_my_profile_tab_url(user_id: str, xsec_token: str, tab: str) -> str:
+    """构建当前用户个人主页指定 Tab 的 URL。
+
+    Args:
+        user_id: 当前登录用户 ID。
+        xsec_token: 用户主页 xsec_token。
+        tab: "fav"（收藏）或 "liked"（点赞）。
+    """
+    params = [f"tab={tab}"]
+    if tab == "fav":
+        params.append("subTab=note")
+    params.append(f"xsec_token={xsec_token}")
+    params.append("xsec_source=pc_note")
+    return f"https://www.xiaohongshu.com/user/profile/{user_id}?{'&'.join(params)}"

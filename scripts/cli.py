@@ -377,6 +377,42 @@ def cmd_list_feeds(args: argparse.Namespace) -> None:
         browser.close()
 
 
+def cmd_list_my_favorites(args: argparse.Namespace) -> None:
+    """获取当前登录用户的收藏列表。"""
+    from xhs.my_collection import list_my_collection
+
+    browser, page = _connect(args)
+    try:
+        feeds = list_my_collection(page, "fav", max_items=args.max_items)
+        _output({"feeds": [f.to_dict() for f in feeds], "count": len(feeds)})
+    finally:
+        browser.close()
+
+
+def cmd_list_my_likes(args: argparse.Namespace) -> None:
+    """获取当前登录用户点赞过的笔记列表。"""
+    from xhs.my_collection import list_my_collection
+
+    browser, page = _connect(args)
+    try:
+        feeds = list_my_collection(page, "liked", max_items=args.max_items)
+        _output({"feeds": [f.to_dict() for f in feeds], "count": len(feeds)})
+    finally:
+        browser.close()
+
+
+def cmd_export_current_tab(args: argparse.Namespace) -> None:
+    """导出当前浏览器页面已加载的收藏/点赞数据。"""
+    from xhs.my_collection import export_loaded_tab
+
+    browser, page = _connect(args)
+    try:
+        result = export_loaded_tab(page, args.output, batch_size=args.batch_size)
+        _output(result)
+    finally:
+        browser.close()
+
+
 def cmd_search_feeds(args: argparse.Namespace) -> None:
     """搜索 Feeds。"""
     from xhs.search import search_feeds
@@ -882,6 +918,30 @@ def build_parser() -> argparse.ArgumentParser:
     # list-feeds
     sub = subparsers.add_parser("list-feeds", help="获取首页 Feed 列表")
     sub.set_defaults(func=cmd_list_feeds)
+
+    # list-my-favorites
+    sub = subparsers.add_parser("list-my-favorites", help="获取当前登录用户的收藏列表")
+    sub.add_argument(
+        "--max-items", type=int, default=100, help="最多返回条数（默认 100）"
+    )
+    sub.set_defaults(func=cmd_list_my_favorites)
+
+    # list-my-likes
+    sub = subparsers.add_parser("list-my-likes", help="获取当前登录用户点赞过的笔记")
+    sub.add_argument(
+        "--max-items", type=int, default=100, help="最多返回条数（默认 100）"
+    )
+    sub.set_defaults(func=cmd_list_my_likes)
+
+    # export-current-tab
+    sub = subparsers.add_parser(
+        "export-current-tab", help="导出当前页面已加载的收藏/点赞数据到 JSON"
+    )
+    sub.add_argument("--output", required=True, help="输出 JSON 文件路径")
+    sub.add_argument(
+        "--batch-size", type=int, default=80, help="每批读取条数（默认 80）"
+    )
+    sub.set_defaults(func=cmd_export_current_tab)
 
     # search-feeds
     sub = subparsers.add_parser("search-feeds", help="搜索 Feeds")

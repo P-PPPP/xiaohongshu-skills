@@ -1,8 +1,8 @@
 ---
 name: xhs-explore
 description: |
-  小红书内容发现与分析技能。搜索笔记、浏览首页、查看详情、获取用户资料。
-  当用户要求搜索小红书、查看笔记详情、浏览首页、查看用户主页时触发。
+  小红书内容发现与分析技能。搜索笔记、浏览首页、查看详情、获取用户资料、查看自己的收藏/点赞列表。
+  当用户要求搜索小红书、查看笔记详情、浏览首页、查看用户主页、查看我收藏/点赞过什么时触发。
 version: 1.0.0
 metadata:
   openclaw:
@@ -34,6 +34,9 @@ metadata:
 | 子命令 | 用途 |
 |--------|------|
 | `list-feeds` | 获取首页推荐 Feed |
+| `list-my-favorites` | 获取当前登录用户的收藏列表 |
+| `list-my-likes` | 获取当前登录用户点赞过的笔记 |
+| `export-current-tab` | 导出当前页面已加载的收藏/点赞数据到 JSON |
 | `search-feeds` | 关键词搜索笔记（支持筛选） |
 | `get-feed-detail` | 获取笔记完整内容和评论 |
 | `user-profile` | 获取用户主页信息 |
@@ -48,7 +51,9 @@ metadata:
 1. 用户要求"搜索笔记 / 找内容 / 搜关键词"：执行搜索流程。
 2. 用户要求"查看笔记详情 / 看这篇帖子"：执行详情获取流程。
 3. 用户要求"首页推荐 / 浏览首页"：执行首页 Feed 获取。
-4. 用户要求"查看用户主页 / 看看这个博主"：执行用户资料获取。
+4. 用户要求"我的收藏 / 我收藏了什么"：执行收藏列表获取。
+5. 用户要求"我点赞过什么 / 我看过哪些赞"：执行点赞列表获取。
+6. 用户要求"查看用户主页 / 看看这个博主"：执行用户资料获取。
 
 ## 必做约束
 
@@ -69,6 +74,33 @@ python scripts/cli.py list-feeds
 ```
 
 输出 JSON 包含 `feeds` 数组和 `count`，每个 feed 包含 `id`、`xsec_token`、`note_card`（标题、封面、互动数据等）。
+
+### 我的收藏 / 点赞列表
+
+自动读取当前登录用户，无需手动传 user_id 或 xsec_token：
+
+```bash
+# 收藏列表
+python scripts/cli.py list-my-favorites
+
+# 点赞列表（限制最多 50 条）
+python scripts/cli.py list-my-likes --max-items 50
+```
+
+输出 JSON 包含 `feeds` 数组和 `count`，字段与 `list-feeds` 一致。
+默认最多返回 100 条，超出时会滚动加载；降低 `--max-items` 可减少请求、规避风控。
+
+### 导出当前页面已加载的数据
+
+用户已在浏览器中手动滚动加载大量收藏/点赞时，直接导出页面内存数据，不重新导航、不触发新请求：
+
+```bash
+python scripts/cli.py export-current-tab \
+  --output /abs/path/my_favorites.json
+```
+
+可选 `--batch-size N`（默认 80）——分批读取以规避桥接服务的 1MB 单消息限制。
+自动识别当前 Tab（收藏 `fav` / 点赞 `liked`），输出含 `count`、`tab`、`exported_at` 及 `feeds`。
 
 ### 搜索笔记
 

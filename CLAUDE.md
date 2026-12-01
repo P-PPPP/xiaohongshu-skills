@@ -60,6 +60,9 @@ python scripts/cli.py publish --title-file t.txt --content-file c.txt --images p
 | `phone-login` | — | 认证 |
 | `delete-cookies` | delete_cookies | 认证 |
 | `list-feeds` | list_feeds | 浏览 |
+| `list-my-favorites` | — | 浏览（当前用户收藏） |
+| `list-my-likes` | — | 浏览（当前用户点赞） |
+| `export-current-tab` | — | 浏览（导出当前页已加载数据） |
 | `search-feeds` | search_feeds | 浏览 |
 | `get-feed-detail` | get_feed_detail | 浏览 |
 | `user-profile` | user_profile | 浏览 |
